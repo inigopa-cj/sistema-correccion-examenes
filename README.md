@@ -101,12 +101,19 @@ sistema-correccion-examenes/
 python app.py
 ```
 
+En caso de querer arrancar el servidor en un puerto concreto: 
+
+```bash
+flask run -p <puerto>
+```
+
 ### 5. Acceder al Sistema
 Abre tu navegador y ve a:
 
 ```text
-http://localhost:5000
+http://localhost:<puerto>
 ```
+Puerto 5000 por defecto.
 
 ## 📖 Guía de Uso Completa
 ### 🆕 Crear un Nuevo Examen
