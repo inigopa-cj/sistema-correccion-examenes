@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Editor - {{ nombre_examen }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-edit text-primary"></i> Editor: {{ nombre_examen }}
+    </h1>
+    <div>
+        <a href="{{ url_for('ver_examen', nombre_examen=nombre_examen) }}" 
+           class="btn btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left"></i> Volver al Examen
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+            <i class="fas fa-home"></i> Inicio
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Panel de archivos -->
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-files"></i> Archivos
+                </h6>
+                <button class="btn btn-sm btn-outline-primary" onclick="recargarArchivos()">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for archivo in archivos %}
+                    <a href="{{ url_for('editor_examen', nombre_examen=nombre_examen, archivo=archivo.nombre) }}"
+                       class="list-group-item list-group-item-action {% if archivo.nombre == archivo_actual %}active{% endif %}">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">
+                                <i class="fas 
+                                    {% if archivo.nombre.endswith('.py') %}fa-file-code
+                                    {% elif archivo.nombre.endswith('.json') %}fa-file-code
+                                    {% else %}fa-file{% endif %}">
+                                </i> {{ archivo.nombre }}
+                            </h6>
+                        </div>
+                        <small>
+                            <i class="fas fa-hashtag"></i> {{ archivo.tamaño }} bytes
+                            <br>
+                            <i class="fas fa-clock"></i> {{ archivo.modificado }}
+                        </small>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <h6>Acciones Rápidas</h6>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-success btn-sm" onclick="guardarArchivo()">
+                        <i class="fas fa-save"></i> Guardar (Ctrl+S)
+                    </button>
+                    <button class="btn btn-outline-info btn-sm" onclick="formatearCodigo()">
+                        <i class="fas fa-indent"></i> Formatear
+                    </button>
+                    <a href="{{ url_for('corregir_examen') }}?nombre_examen={{ nombre_examen }}" 
+                       class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-play"></i> Corregir
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Editor de código -->
+    <div class="col-md-9">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-file-code"></i> {{ archivo_actual }}
+                </h6>
+                <div>
+                    <span class="badge bg-secondary" id="estado-archivo">
+                        <i class="fas fa-check"></i> Sin cambios
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <textarea id="editor-codigo" class="form-control border-0" 
+                          style="height: 600px; font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace; font-size: 14px;"
+                          spellcheck="false">{{ contenido }}</textarea>
+            </div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="fas fa-code"></i> Python • 
+                        <span id="contador-lineas">0 líneas</span> • 
+                        <span id="contador-caracteres">0 caracteres</span>
+                    </small>
+                    <div>
+                        <button class="btn btn-success btn-sm" onclick="guardarArchivo()">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+
+<script>
+let editor;
+let cambiosSinGuardar = false;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar CodeMirror
+    editor = CodeMirror.fromTextArea(document.getElementById('editor-codigo'), {
+        mode: 'python',
+        theme: 'monokai',
+        lineNumbers: true,
+        indentUnit: 4,
+        smartIndent: true,
+        matchBrackets: true,
+        autoCloseBrackets: true,
+        lineWrapping: true,
+        extraKeys: {
+            "Ctrl-S": function() { guardarArchivo(); },
+            "Cmd-S": function() { guardarArchivo(); }
+        }
+    });
+    
+    // Actualizar contadores
+    actualizarContadores();
+    editor.on('change', function() {
+        cambiosSinGuardar = true;
+        actualizarEstado();
+        actualizarContadores();
+    });
+    
+    // Prevenir pérdida de cambios
+    window.addEventListener('beforeunload', function(e) {
+        if (cambiosSinGuardar) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+});
+
+function actualizarContadores() {
+    const contenido = editor.getValue();
+    const lineas = contenido.split('\n').length;
+    const caracteres = contenido.length;
+    
+    document.getElementById('contador-lineas').textContent = lineas + ' líneas';
+    document.getElementById('contador-caracteres').textContent = caracteres + ' caracteres';
+}
+
+function actualizarEstado() {
+    const estado = document.getElementById('estado-archivo');
+    if (cambiosSinGuardar) {
+        estado.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Cambios sin guardar';
+        estado.className = 'badge bg-warning';
+    } else {
+        estado.innerHTML = '<i class="fas fa-check"></i> Guardado';
+        estado.className = 'badge bg-success';
+    }
+}
+
+function guardarArchivo() {
+    const contenido = editor.getValue();
+    const archivo = '{{ archivo_actual }}';
+    
+    fetch('{{ url_for("guardar_archivo", nombre_examen=nombre_examen) }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `archivo=${encodeURIComponent(archivo)}&contenido=${encodeURIComponent(contenido)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            cambiosSinGuardar = false;
+            actualizarEstado();
+            mostrarMensaje('success', data.mensaje);
+        } else {
+            mostrarMensaje('error', data.error);
+        }
+    })
+    .catch(error => {
+        mostrarMensaje('error', 'Error de conexión: ' + error);
+    });
+}
+
+function formatearCodigo() {
+    // Formateo básico - podrías integrar Black o autopep8 aquí
+    const contenido = editor.getValue();
+    // Simple indentación - en una implementación real llamarías a un formateador
+    editor.setValue(contenido);
+    mostrarMensaje('info', 'Código formateado (formateo básico)');
+}
+
+function recargarArchivos() {
+    window.location.reload();
+}
+
+function mostrarMensaje(tipo, mensaje) {
+    // Crear notificación toast
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-white bg-${tipo} border-0`;
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">${mensaje}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    const container = document.createElement('div');
+    container.className = 'toast-container position-fixed top-0 end-0 p-3';
+    container.style.zIndex = '9999';
+    container.appendChild(toast);
+    
+    document.body.appendChild(container);
+    
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    toast.addEventListener('hidden.bs.toast', function() {
+        document.body.removeChild(container);
+    });
+}
+</script>
+
+<style>
+.CodeMirror {
+    height: 600px;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+}
+</style>
+{% endblock %}

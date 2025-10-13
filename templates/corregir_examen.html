@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Corregir Examen{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="card-title mb-0">
+                    <i class="fas fa-play-circle"></i> Corregir Examen
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('corregir_examen') }}">
+                    <div class="mb-3">
+                        <label for="nombre_examen" class="form-label">
+                            <strong>Seleccionar Examen</strong>
+                        </label>
+                        <select class="form-select form-select-lg" id="nombre_examen" name="nombre_examen" required>
+                            <option value="">-- Selecciona un examen --</option>
+                            {% for examen in examenes %}
+                            <option value="{{ examen.nombre }}" 
+                                    {% if not examen.tiene_alumnos %}disabled{% endif %}>
+                                {{ examen.nombre }} 
+                                {% if examen.tiene_alumnos %}
+                                - {{ examen.total_alumnos }} alumnos para corregir
+                                {% elif examen.tiene_resultados %}
+                                - Solo resultados (sin alumnos nuevos)
+                                {% else %}
+                                - Sin archivos de alumnos
+                                {% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">
+                            <strong>Nota:</strong> Solo se pueden corregir exámenes que tengan archivos en la carpeta "examenes_alumnos"
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="modo" class="form-label">
+                            <strong>Modo de Corrección</strong>
+                        </label>
+                        <select class="form-select" id="modo" name="modo">
+                            <option value="pytest_detallado" selected>Pytest Detallado (con JSON)</option>
+                        </select>
+                        <div class="form-text">
+                            <strong>Pytest Detallado:</strong> Genera JSON con resultados completos (recomendado)
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>⚠️ Importante: Se eliminarán resultados previos</h6>
+                                <p class="mb-2">Al iniciar la corrección, se borrarán automáticamente todos los resultados anteriores de este examen.</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Esto asegura que solo veas los resultados de la corrección actual.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Proceso de Corrección</h6>
+                                <ol>
+                                    <li>Se ejecutarán los tests para cada alumno</li>
+                                    <li>Se calcularán las puntuaciones automáticamente</li>
+                                    <li>Se generarán archivos JSON con los resultados</li>
+                                    <li>Se crearán estadísticas del examen</li>
+                                </ol>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    <strong>Tiempo estimado:</strong> 1-2 minutos por alumno
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-play"></i> Iniciar Corrección
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

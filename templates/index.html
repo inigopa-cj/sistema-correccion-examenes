@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Visualizador de Resultados{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-light p-5 rounded mb-4">
+            <h1 class="display-4"><i class="fas fa-chart-line text-primary"></i> Sistema de Gestión de Resultados de Examenes</h1>
+            <p class="lead">Sistema interactivo para gestionar los test y analizar resultados de exámenes de programación</p>
+            <hr class="my-4">
+            <p>Selecciona un examen para ver estadísticas detalladas, resultados por alumno y análisis de rendimiento.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% if examenes %}
+        {% for examen in examenes %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header {% if examen.tiene_resultados %}bg-success{% elif examen.tiene_alumnos %}bg-warning{% else %}bg-primary{% endif %} text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-file-alt"></i> {{ examen.nombre }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ examen.descripcion }}</p>
+                    <div class="mb-2">
+                        {% if examen.tiene_alumnos %}
+                        <span class="badge bg-success">
+                            <i class="fas fa-users"></i> {{ examen.total_alumnos }} alumnos
+                        </span>
+                        {% endif %}
+                        {% if examen.tiene_resultados %}
+                        <span class="badge bg-info">
+                            <i class="fas fa-chart-bar"></i> Con resultados
+                        </span>
+                        {% endif %}
+                        {% if not examen.tiene_alumnos and not examen.tiene_resultados %}
+                        <span class="badge bg-secondary">
+                            <i class="fas fa-edit"></i> Listo para editar
+                        </span>
+                        {% endif %}
+                    </div>
+                    <small class="text-muted">
+                        <i class="fas fa-clock"></i> {{ examen.fecha_actualizacion }}
+                    </small>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="btn-group w-100" role="group">
+                        <a href="{{ url_for('editor_examen', nombre_examen=examen.nombre) }}" 
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+                        <a href="{{ url_for('ver_examen', nombre_examen=examen.nombre) }}" 
+                           class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-chart-bar"></i> Ver
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-warning text-center">
+                <h4><i class="fas fa-exclamation-triangle"></i> No hay exámenes disponibles</h4>
+                <p>No se encontraron exámenes. Crea tu primer examen para comenzar.</p>
+                <a href="{{ url_for('crear_examen') }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Crear Primer Examen
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Nuevo Examen{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="card-title mb-0">
+                    <i class="fas fa-plus-circle"></i> Crear Nuevo Examen
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('crear_examen') }}">
+                    <div class="mb-3">
+                        <label for="nombre_examen" class="form-label">
+                            <strong>Nombre del Examen</strong>
+                        </label>
+                        <input type="text" class="form-control form-control-lg" 
+                               id="nombre_examen" name="nombre_examen" 
+                               placeholder="Ej: Python_Basico, Programacion_Avanzada"
+                               required>
+                        <div class="form-text">
+                            Usa solo letras, números y guiones bajos. Sin espacios.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">
+                            <strong>Descripción del Examen</strong>
+                        </label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" 
+                                  rows="4" placeholder="Describe los objetivos y contenidos del examen..."></textarea>
+                        <div class="form-text">
+                            Esta descripción aparecerá en la lista de exámenes.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>¿Qué se creará?</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-folder text-success"></i> Carpeta del examen</li>
+                                    <li><i class="fas fa-file-code text-info"></i> test_examen_dinamico.py</li>
+                                    <li><i class="fas fa-file-alt text-info"></i> conftest.py</li>
+                                    <li><i class="fas fa-calculator text-info"></i> pytest_plugin.py</li>
+                                    <li><i class="fas fa-folder-plus text-warning"></i> examenes_alumnos/</li>
+                                    <li><i class="fas fa-chart-bar text-warning"></i> resultados/</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus-circle"></i> Crear Examen
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

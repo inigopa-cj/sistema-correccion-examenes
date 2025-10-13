@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}{{ nombre_examen }} - Resultados{% endblock %}
+
+{% block content %}
+{% if not resultados %}
+<div class="alert alert-info">
+    <div class="d-flex">
+        <div class="flex-grow-1">
+            <h4><i class="fas fa-info-circle"></i> Examen en Configuración</h4>
+            <p class="mb-0">Este examen está listo para ser configurado. Aún no hay resultados de corrección.</p>
+        </div>
+        <div class="align-self-center">
+            <a href="{{ url_for('editor_examen', nombre_examen=nombre_examen) }}" 
+               class="btn btn-primary me-2">
+                <i class="fas fa-edit"></i> Continuar Editando
+            </a>
+            <a href="{{ url_for('corregir_examen') }}" class="btn btn-success">
+                <i class="fas fa-play"></i> Corregir Examen
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-file-alt text-primary"></i> {{ nombre_examen }}
+    </h1>
+    <div>
+        <a href="{{ url_for('editor_examen', nombre_examen=nombre_examen) }}" 
+           class="btn btn-info me-2">
+            <i class="fas fa-edit"></i> Editar Tests
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+        <a href="{{ url_for('exportar_csv', nombre_examen=nombre_examen) }}" 
+           class="btn btn-success">
+            <i class="fas fa-download"></i> Exportar CSV
+        </a>
+    </div>
+</div>
+
+<!-- Tarjetas de Estadísticas -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ estadisticas.total_alumnos }}</h4>
+                        <p class="card-text">Total Alumnos</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ estadisticas.aprobados }}</h4>
+                        <p class="card-text">Aprobados</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ "%.1f"|format(estadisticas.promedio) }}</h4>
+                        <p class="card-text">Promedio</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ "%.1f"|format(estadisticas.mejor_nota) }}</h4>
+                        <p class="card-text">Mejor Nota</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-trophy fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Gráfico de Distribución -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-bar"></i> Distribución de Notas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="grafico-distribucion"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Distribución de Calificaciones -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-percentage"></i> Distribución
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for categoria, datos in estadisticas.distribucion.items() %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>{{ categoria }}</span>
+                    <div>
+                        <span class="badge bg-primary">{{ datos.count }} alumnos</span>
+                        <span class="text-muted">({{ "%.1f"|format(datos.porcentaje) }}%)</span>
+                    </div>
+                </div>
+                <div class="progress mb-3" style="height: 10px;">
+                    <div class="progress-bar 
+                        {% if categoria == 'SOBRESALIENTE' %}bg-success
+                        {% elif categoria == 'NOTABLE' %}bg-info
+                        {% elif categoria == 'APROBADO' %}bg-warning
+                        {% else %}bg-danger{% endif %}" 
+                        style="width: {{ datos.porcentaje }}%">
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Alumnos -->
+{% if resultados %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list"></i> Resultados por Alumno
+        </h5>
+        <span class="badge bg-primary">{{ resultados|length }} alumnos</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Alumno</th>
+                        <th>Nota/10</th>
+                        <th>Calificación</th>
+                        <th>Tests</th>
+                        <th>% Éxito</th>
+                        <th>Puntos</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resultado in resultados %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ resultado.nombre_alumno }}</td>
+                        <td>
+                            <strong>{{ "%.1f"|format(resultado.resumen.puntuacion_escala_10) }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if resultado.resumen.calificacion == 'SOBRESALIENTE' %}bg-success
+                                {% elif resultado.resumen.calificacion == 'NOTABLE' %}bg-info
+                                {% elif resultado.resumen.calificacion == 'APROBADO' %}bg-warning
+                                {% else %}bg-danger{% endif %}">
+                                {{ resultado.resumen.calificacion }}
+                            </span>
+                        </td>
+                        <td>
+                            {{ resultado.resumen.tests_pasados }}/{{ resultado.resumen.tests_totales }}
+                        </td>
+                        <td>
+                            <div class="progress" style="height: 20px; width: 100px;">
+                                <div class="progress-bar 
+                                    {% if resultado.resumen.porcentaje_aprobado >= 80 %}bg-success
+                                    {% elif resultado.resumen.porcentaje_aprobado >= 60 %}bg-warning
+                                    {% else %}bg-danger{% endif %}" 
+                                    style="width: {{ resultado.resumen.porcentaje_aprobado }}%">
+                                    {{ "%.1f"|format(resultado.resumen.porcentaje_aprobado) }}%
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {{ "%.1f"|format(resultado.resumen.puntuacion_total) }}/{{ "%.1f"|format(resultado.resumen.puntuacion_maxima) }}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('ver_alumno', nombre_examen=nombre_examen, id_alumno=resultado.id_alumno) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i> Detalle
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<!-- Mensaje cuando no hay resultados -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+        <h4>No hay resultados aún</h4>
+        <p class="text-muted">Los resultados aparecerán aquí después de ejecutar la corrección.</p>
+        <div class="mt-3">
+            <a href="{{ url_for('corregir_examen') }}" class="btn btn-primary me-2">
+                <i class="fas fa-play"></i> Ejecutar Corrección
+            </a>
+            <a href="{{ url_for('editor_examen', nombre_examen=nombre_examen) }}" 
+               class="btn btn-outline-secondary">
+                <i class="fas fa-edit"></i> Configurar Tests
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Análisis por Función -->
+ {% if analisis_funciones %}
+<div class="card shadow-sm">
+    <div class="card-header bg-light">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-cogs"></i> Análisis por Función
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for funcion, datos in analisis_funciones.items() %}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">{{ funcion }}</h6>
+                        <div class="mb-2">
+                            <span class="badge bg-{{ datos.color }}">
+                                {{ datos.dificultad }}
+                            </span>
+                        </div>
+                        <div class="progress mb-2" style="height: 15px;">
+                            <div class="progress-bar bg-{{ datos.color }}" 
+                                 style="width: {{ datos.porcentaje_global }}%">
+                                {{ "%.1f"|format(datos.porcentaje_global) }}%
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            {{ "%.1f"|format(datos.total_obtenido) }}/{{ "%.1f"|format(datos.total_maximo) }} puntos
+                            • {{ "%.1f"|format(datos.tasa_aprobacion) }}% aprobados
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if grafico_distribucion %}
+<script>
+    var grafico = {{ grafico_distribucion|safe }};
+    Plotly.newPlot('grafico-distribucion', grafico.data, grafico.layout);
+</script>
+{% endif %}
+{% endblock %}

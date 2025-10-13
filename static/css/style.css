@@ -1,0 +1,115 @@
+/* Estilos personalizados para el visualizador */
+
+body {
+    background-color: #f8f9fa;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.jumbotron {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.progress {
+    border-radius: 10px;
+}
+
+.badge {
+    font-size: 0.8em;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+/* Colores personalizados para las calificaciones */
+.bg-sobresaliente { background-color: #28a745 !important; }
+.bg-notable { background-color: #17a2b8 !important; }
+.bg-aprobado { background-color: #ffc107 !important; color: #212529; }
+.bg-suspenso { background-color: #dc3545 !important; }
+
+/* Mejoras para las tarjetas de estadísticas */
+.card .fa-2x {
+    opacity: 0.7;
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.9rem;
+    }
+}
+
+/* Animaciones suaves */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mejoras para la búsqueda */
+.search-container {
+    max-width: 300px;
+}
+
+/* Mejoras para las tablas */
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.1);
+}
+
+/* Animaciones mejoradas */
+.card {
+    transition: all 0.3s ease;
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mejoras para los tooltips */
+.tooltip {
+    font-size: 0.875rem;
+}
+
+/* Responsive improvements para móviles */
+@media (max-width: 576px) {
+    .table-responsive {
+        font-size: 0.8rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .display-4 {
+        font-size: 1.5rem;
+    }
+}
