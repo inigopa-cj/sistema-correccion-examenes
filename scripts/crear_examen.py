@@ -10,6 +10,7 @@ import os
 import json
 import argparse
 import sys
+import shutil
 from datetime import datetime
 
 def crear_examen_desde_web(nombre, descripcion=None):
@@ -42,12 +43,7 @@ def crear_examen_desde_web(nombre, descripcion=None):
         ruta_plantilla = os.path.join(carpeta_plantillas, plantilla)
         ruta_destino = os.path.join(carpeta_examen, archivo_destino)
         
-        # FIXME - Mejorar copia plantillas
-        with open(ruta_plantilla, "r", encoding="utf-8") as f:
-            contenido = f.read()
-        
-        with open(ruta_destino, "w", encoding="utf-8") as f:
-            f.write(contenido)
+        shutil.copy2(ruta_plantilla, ruta_destino)
         
         print(f"✅ {archivo_destino} - creado")
     

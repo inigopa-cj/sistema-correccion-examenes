@@ -10,7 +10,6 @@ import os
 import sys
 import subprocess
 import json
-import glob
 from datetime import datetime
 import pandas as pd
 
@@ -83,10 +82,6 @@ def corregir_examen(nombre_examen, modo="pytest_detallado"):
         
         if modo == "pytest_detallado":
             resultado_alumno = corregir_con_pytest_detallado(examen_dir, archivo)
-        elif modo == "pytest":
-            resultado_alumno = corregir_con_pytest_simple(examen_dir, archivo)
-        else:
-            resultado_alumno = corregir_con_calculo_detallado(examen_dir, archivo)
         
         if resultado_alumno:
             resultados.append(resultado_alumno)
@@ -160,61 +155,6 @@ def corregir_con_pytest_detallado(examen_dir, archivo_alumno):
         print(f"   💥 Error: {e}")
         os.chdir(directorio_original)
         return None
-
-def corregir_con_pytest_simple(examen_dir, archivo_alumno):
-    """Corregir usando pytest simple (sin JSON)"""
-    
-    test_file = os.path.join(examen_dir, "test_examen_dinamico.py")
-    alumno_file = os.path.join(examen_dir, "examenes_alumnos", archivo_alumno)
-    
-    if not os.path.exists(test_file):
-        return None
-    
-    env = os.environ.copy()
-    env['ALUMNO_PATH'] = alumno_file
-    
-    try:
-        resultado = subprocess.run([
-            'pytest', test_file, '-v', '--tb=short'
-        ], capture_output=True, text=True, timeout=60, env=env, cwd=examen_dir)
-        
-        # Calcular puntuación básica
-        puntuacion = analizar_output_pytest_simple(resultado.stdout)
-        
-        return {
-            'alumno_nombre': archivo_alumno.replace('.py', '').replace('_', ' ').title(),
-            'resumen': {
-                'puntuacion_escala_10': puntuacion,
-                'calificacion': calcular_calificacion(puntuacion)
-            }
-        }
-        
-    except Exception as e:
-        print(f"   ❌ Error: {e}")
-        return None
-
-def corregir_con_calculo_detallado(examen_dir, archivo_alumno):
-    """Corregir usando cálculo detallado"""
-    # Implementación básica - puedes expandir esto
-    print("   📝 Modo cálculo detallado - pendiente de implementar")
-    return None
-
-def analizar_output_pytest_simple(output):
-    """Analizar output de pytest para calcular puntuación simple"""
-    lines = output.split('\n')
-    tests_pasados = 0
-    tests_totales = 0
-    
-    for line in lines:
-        if 'PASSED' in line:
-            tests_pasados += 1
-            tests_totales += 1
-        elif 'FAILED' in line or 'ERROR' in line:
-            tests_totales += 1
-    
-    if tests_totales > 0:
-        return (tests_pasados / tests_totales) * 10.0
-    return 0.0
 
 def calcular_calificacion(puntuacion):
     """Calcular calificación basada en puntuación"""

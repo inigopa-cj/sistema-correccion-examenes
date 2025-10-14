@@ -17,9 +17,7 @@ import plotly.express as px
 import plotly.utils
 import json as json_plot
 import subprocess
-import tempfile
 import shutil
-from flask import request, flash
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'tu_clave_secreta_aqui'
